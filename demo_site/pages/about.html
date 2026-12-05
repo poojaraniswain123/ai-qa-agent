@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us — Vanguard Digital</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">V</span>
+        <span>Vanguard Digital</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="/">Home</a>
+        <a href="/services">Services</a>
+        <a class="active" href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <span class="eyebrow">About Vanguard Digital</span>
+    <h1>Senior Engineers &amp; Designers Built for Reliability</h1>
+    <p class="lead">
+      Founded in 2021, Vanguard Digital brings product design, frontend engineering, and automated quality assurance under one roof.
+    </p>
+
+    <div class="card-grid-2" style="margin-bottom: 36px;">
+      <article class="card">
+        <img src="/static/img/team-collab.svg" alt="Cross-functional engineering and design collaboration diagram">
+        <h3>Cross-Functional Pods</h3>
+        <p class="muted">Each client engagement pairs a staff engineer, product designer, and QA automation specialist.</p>
+      </article>
+      <article class="card">
+        <img src="/static/img/case-cloud.svg" alt="Reliability metrics and continuous quality telemetry chart">
+        <h3>Quality by Default</h3>
+        <p class="muted">We verify every release across desktop, tablet, and mobile viewports before production rollout.</p>
+      </article>
+    </div>
+
+    <section class="card" aria-labelledby="principles-heading">
+      <h2 id="principles-heading">Our Engineering Principles</h2>
+      <div class="tab-row" role="tablist" aria-label="Engineering principles">
+        <button type="button" class="tab-btn" role="tab" aria-selected="true" data-panel="truthful">Truthful Telemetry</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-panel="accessible">Accessible UI</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-panel="resilient">Resilient Delivery</button>
+      </div>
+      <div id="principle-output" class="muted">
+        <strong>Truthful Telemetry:</strong> Every metric and release gate is backed by deterministic test runs rather than guesswork.
+      </div>
+    </section>
+
+    <div class="cta-row" style="margin-top: 32px;">
+      <a class="btn btn-primary" href="/contact">Work With Our Team</a>
+      <a class="btn btn-secondary" href="/services">Explore Services</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Vanguard Digital Studio.</span>
+      <a href="/services">View capabilities</a>
+    </div>
+  </footer>
+
+  <script>
+    const descriptions = {
+      truthful: "<strong>Truthful Telemetry:</strong> Every metric and release gate is backed by deterministic test runs rather than guesswork.",
+      accessible: "<strong>Accessible UI:</strong> Semantic landmarks, keyboard focus states, and descriptive alt text are mandatory in every component.",
+      resilient: "<strong>Resilient Delivery:</strong> Graceful degradation and responsive layouts ensure dependable workflows on any screen size."
+    };
+    const output = document.getElementById("principle-output");
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((other) => other.setAttribute("aria-selected", "false"));
+        btn.setAttribute("aria-selected", "true");
+        output.innerHTML = descriptions[btn.dataset.panel];
+      });
+    });
+  </script>
+</body>
+</html>

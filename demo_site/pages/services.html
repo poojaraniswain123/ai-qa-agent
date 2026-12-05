@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services — Vanguard Digital</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">V</span>
+        <span>Vanguard Digital</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="/">Home</a>
+        <a class="active" href="/services">Services</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <span class="eyebrow">Capabilities</span>
+    <h1>Product Strategy, Design Systems &amp; Full-Stack Delivery</h1>
+    <p class="lead">Every engagement includes automated regression testing, accessibility audits, and clean handoff documentation.</p>
+
+    <div class="card-grid" style="margin-bottom: 36px;">
+      <article class="card">
+        <h3>UX Architecture &amp; Systems</h3>
+        <p class="muted">Tokenized component libraries, WCAG AA compliance reviews, and responsive prototyping.</p>
+      </article>
+      <article class="card">
+        <h3>Web Platform Engineering</h3>
+        <p class="muted">High-throughput APIs, resilient frontends, and progressive enhancement across devices.</p>
+      </article>
+      <article class="card">
+        <h3>AI Workflow Integration</h3>
+        <p class="muted">Structured evaluation pipelines, human-in-the-loop review tools, and latency optimization.</p>
+      </article>
+    </div>
+
+    <div class="cta-row" style="margin-bottom: 40px;">
+      <a class="btn btn-primary" href="/contact">Request Scope &amp; Estimate</a>
+      <!-- Intentional bug: 404 link -->
+      <a class="btn btn-secondary" href="/pricing-legacy">View 2025 Rate Card</a>
+      <!-- Intentional bug: empty/# link -->
+      <a class="btn btn-secondary" href="#">Download Service Brochure</a>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <button type="button" class="faq-btn" aria-expanded="false" data-target="faq-1">
+        <span>How quickly can a dedicated product squad start?</span>
+        <span>+</span>
+      </button>
+      <div id="faq-1" class="faq-panel" hidden>
+        Most product discovery and architecture sprints begin within 10 business days of scope sign-off.
+      </div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-btn" aria-expanded="false" data-target="faq-2">
+        <span>Do you provide post-launch QA and monitoring?</span>
+        <span>+</span>
+      </button>
+      <div id="faq-2" class="faq-panel" hidden>
+        Yes. Every release ships with end-to-end Playwright test coverage and uptime alerting.
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Vanguard Digital Studio.</span>
+      <a href="/contact">Contact our delivery leads</a>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".faq-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panel = document.getElementById(btn.dataset.target);
+        const expanded = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", String(!expanded));
+        panel.hidden = expanded;
+      });
+    });
+  </script>
+</body>
+</html>

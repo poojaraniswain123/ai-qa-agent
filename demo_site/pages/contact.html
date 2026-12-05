@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Vanguard Digital</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">V</span>
+        <span>Vanguard Digital</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="/">Home</a>
+        <a href="/services">Services</a>
+        <a href="/about">About</a>
+        <a class="active" href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <span class="eyebrow">Get in Touch</span>
+    <h1>Tell Us About Your Upcoming Release</h1>
+    <p class="lead">Share your timeline and goals. Our team normally responds within one business day.</p>
+
+    <div class="form-card">
+      <form id="contact-form">
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input id="name" name="name" type="text" required placeholder="Alex Rivera">
+        </div>
+        <div class="field">
+          <label for="email">Work Email</label>
+          <input id="email" name="email" type="email" required placeholder="alex@company.com">
+        </div>
+        <div class="field">
+          <label for="company">Company</label>
+          <input id="company" name="company" type="text" placeholder="Acme Corp">
+        </div>
+        <div class="field">
+          <label for="message">Project Summary</label>
+          <textarea id="message" name="message" rows="4" required placeholder="We need an automated QA pipeline for our customer portal."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Project Inquiry</button>
+      </form>
+      <div id="form-feedback" class="alert" hidden role="status"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Vanguard Digital Studio.</span>
+      <a href="/">Back to Home</a>
+    </div>
+  </footer>
+
+  <script>
+    const form = document.getElementById("contact-form");
+    const feedback = document.getElementById("form-feedback");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      feedback.hidden = true;
+      feedback.className = "alert";
+
+      const payload = {
+        name: form.name.value,
+        email: form.email.value,
+        company: form.company.value,
+        message: form.message.value,
+      };
+
+      try {
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          feedback.classList.add("alert-error");
+          feedback.textContent = `Submission failed (${res.status}): ${data.detail || "Unable to send inquiry."}`;
+          feedback.hidden = false;
+          return;
+        }
+        feedback.classList.add("alert-success");
+        feedback.textContent = "Thank you! Your inquiry has been received.";
+        feedback.hidden = false;
+      } catch (err) {
+        feedback.classList.add("alert-error");
+        feedback.textContent = "Network error while submitting form.";
+        feedback.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

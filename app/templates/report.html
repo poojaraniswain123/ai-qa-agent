@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiteSentinel QA Report — {{ report.target_url }}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --crit: #b91c1c; --crit-bg: #fef2f2;
+      --high: #c2410c; --high-bg: #fff7ed;
+      --med: #a16207; --med-bg: #fefce8;
+      --low: #0369a1; --low-bg: #f0f9ff;
+      --pass: #15803d; --pass-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .cover {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 28px 32px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+    .cover h1 { margin: 6px 0 10px; font-size: 26px; }
+    .cover .meta { color: #cbd5e1; font-size: 13px; display: flex; flex-wrap: wrap; gap: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .pill-accent { background: #1d4ed8; color: #ffffff; }
+    .pill-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .sev-Critical { background: var(--crit-bg); color: var(--crit); border: 1px solid #fecaca; }
+    .sev-High { background: var(--high-bg); color: var(--high); border: 1px solid #fed7aa; }
+    .sev-Medium { background: var(--med-bg); color: var(--med); border: 1px solid #fef08a; }
+    .sev-Low { background: var(--low-bg); color: var(--low); border: 1px solid #bae6fd; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+    .stat-val { font-size: 26px; font-weight: 800; margin-top: 4px; }
+    .score-row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .score-badge {
+      min-width: 112px;
+      text-align: center;
+      background: #eff6ff;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .score-badge .num { font-size: 32px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .score-badge .grade { font-size: 13px; font-weight: 700; color: #1e40af; }
+    .issue-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .issue-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .field-row { margin: 8px 0; }
+    .field-label { font-weight: 700; color: #0f172a; }
+    .steps-list { margin: 6px 0 10px; padding-left: 22px; }
+    .steps-list li { margin-bottom: 4px; }
+    .where-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .before-after { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+    .screenshot-box { margin-top: 12px; }
+    .screenshot-box img, .before-after img {
+      max-width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+    details {
+      margin-top: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--bg); font-weight: 700; color: var(--muted); }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 12px; word-break: break-all; }
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+    .vp-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+    .vp-thumbs img { width: 100%; max-height: 220px; object-fit: cover; object-position: top; border: 1px solid var(--border); border-radius: 6px; }
+    @media print {
+      body { padding: 0; background: #ffffff; }
+      .issue-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="cover">
+      <span class="pill pill-accent">SiteSentinel QA Automated Report</span>
+      <h1>{{ report.target_url }}</h1>
+      <div class="meta">
+        <span><strong>Run ID:</strong> {{ report.run_id }}</span>
+        <span><strong>Started:</strong> {{ report.started_at }}</span>
+        <span><strong>Completed:</strong> {{ report.completed_at }}</span>
+        <span><strong>Pages Tested:</strong> {{ report.pages | length }}</span>
+        <span><strong>AI Status:</strong> {{ report.ai_status }}</span>
+      </div>
+    </section>
+
+    {% if report.ai_notice %}
+    <div class="notice">{{ report.ai_notice }}</div>
+    {% endif %}
+
+    <section class="card">
+      <h2>Health Score &amp; Check Totals</h2>
+      <div class="score-row">
+        <div class="score-badge">
+          <div class="num">{{ report.health_score.score }}</div>
+          <div class="grade">Grade {{ report.health_score.grade }} / 100</div>
+        </div>
+        <div style="flex: 1; min-width: 240px;">
+          <p style="margin: 0 0 8px;"><strong>Formula:</strong> {{ report.health_score.formula }}</p>
+          <p style="margin: 0; color: var(--muted); font-size: 13px;">
+            Note: Several failed checks can belong to one merged issue.
+            Candidates checked: {{ report.candidates_found }} |
+            Verified: {{ report.candidates_verified }} |
+            Rejected as unverified: {{ report.candidates_rejected }}.
+          </p>
+        </div>
+      </div>
+      <div class="grid-4" style="margin-top: 16px;">
+        <div class="stat"><div class="stat-label">Total Checks</div><div class="stat-val">{{ report.totals.total }}</div></div>
+        <div class="stat"><div class="stat-label">Passed</div><div class="stat-val" style="color: var(--pass);">{{ report.totals.passed }}</div></div>
+        <div class="stat"><div class="stat-label">Failed</div><div class="stat-val" style="color: var(--crit);">{{ report.totals.failed }}</div></div>
+        <div class="stat"><div class="stat-label">Skipped</div><div class="stat-val" style="color: var(--muted);">{{ report.totals.skipped }}</div></div>
+      </div>
+      <div class="grid-4">
+        <div class="stat"><div class="stat-label">Critical</div><div class="stat-val" style="color: var(--crit);">{{ report.severity_counts.Critical }}</div></div>
+        <div class="stat"><div class="stat-label">High</div><div class="stat-val" style="color: var(--high);">{{ report.severity_counts.High }}</div></div>
+        <div class="stat"><div class="stat-label">Medium</div><div class="stat-val" style="color: var(--med);">{{ report.severity_counts.Medium }}</div></div>
+        <div class="stat"><div class="stat-label">Low</div><div class="stat-val" style="color: var(--low);">{{ report.severity_counts.Low }}</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Verified Issues ({{ main_issues | length }})</h2>
+      {% if not main_issues %}
+        <p style="color: var(--pass); font-weight: 600;">No verified major or visible issues were found across the tested pages.</p>
+      {% endif %}
+
+      {% for iss in main_issues %}
+      <article class="issue-card">
+        <div class="issue-head">
+          <span class="pill sev-{{ iss.severity }}">{{ iss.severity }}</span>
+          <span class="pill" style="background: #f1f5f9; color: #334155;">{{ iss.category }}</span>
+          {% if iss.badge %}
+          <span class="pill pill-warn">{{ iss.badge }}</span>
+          {% endif %}
+          <strong style="font-size: 16px;">{{ iss.issue_id }}: {{ iss.title }}</strong>
+        </div>
+
+        <div class="field-row"><span class="field-label">What is wrong:</span> {{ iss.what_is_wrong }}</div>
+        <div class="field-row"><span class="field-label">Why it matters to a visitor:</span> {{ iss.why_it_matters }}</div>
+
+        <div class="where-box">
+          <div><span class="field-label">Where:</span> {{ iss.where_on_page }}</div>
+          <div><span class="field-label">Page(s):</span> {{ iss.affected_pages | join(', ') }}</div>
+          <div><span class="field-label">Screen size(s):</span> {{ (iss.affected_screen_labels or [iss.screen_size]) | join(', ') }}</div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">How to check it yourself:</span>
+          <ol class="steps-list">
+            {% for step in iss.steps_to_check %}
+            <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+
+        <div class="field-row"><span class="field-label">What should happen:</span> {{ iss.what_should_happen }}</div>
+        <div class="field-row"><span class="field-label">What actually happens:</span> {{ iss.what_actually_happens }}</div>
+        <div class="field-row"><span class="field-label">How to fix it:</span> {{ iss.how_to_fix }}</div>
+
+        {% if iss.before_screenshot_path and iss.after_screenshot_path and embedded_images.get(iss.before_screenshot_path) and embedded_images.get(iss.after_screenshot_path) %}
+        <div class="before-after">
+          <div>
+            <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">Before action:</div>
+            <img src="{{ embedded_images[iss.before_screenshot_path] }}" alt="Before action for {{ iss.title }}">
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">After action:</div>
+            <img src="{{ embedded_images[iss.after_screenshot_path] }}" alt="After action for {{ iss.title }}">
+          </div>
+        </div>
+        {% elif iss.screenshot_path and embedded_images.get(iss.screenshot_path) %}
+        <div class="screenshot-box">
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">Evidence Screenshot:</div>
+          <img src="{{ embedded_images[iss.screenshot_path] }}" alt="Evidence for {{ iss.title }}">
+        </div>
+        {% endif %}
+
+        <details>
+          <summary>Technical details for developers</summary>
+          <div style="margin-top: 8px; font-size: 12.5px; color: var(--muted);">
+            <div><strong>Selector:</strong> <code>{{ iss.technical_details.selector or iss.selector or 'N/A' }}</code></div>
+            <div><strong>Observed value:</strong> {{ iss.technical_details.observed_value or iss.observed_value }}</div>
+            {% if iss.technical_details.http_status %}
+            <div><strong>HTTP status:</strong> {{ iss.technical_details.http_status }}</div>
+            {% endif %}
+            {% if iss.technical_details.console_error %}
+            <div><strong>Console error:</strong> <code>{{ iss.technical_details.console_error }}</code></div>
+            {% endif %}
+            <div><strong>Occurrences merged:</strong> {{ iss.occurrences }}</div>
+          </div>
+        </details>
+      </article>
+      {% endfor %}
+
+      {% if minor_issues %}
+      <details>
+        <summary>Minor observations ({{ minor_issues | length }}) — accessibility &amp; technical notes</summary>
+        <div style="margin-top: 14px;">
+          {% for iss in minor_issues %}
+          <article class="issue-card">
+            <div class="issue-head">
+              <span class="pill sev-{{ iss.severity }}">{{ iss.severity }}</span>
+              <span class="pill" style="background: #f1f5f9; color: #334155;">{{ iss.category }}</span>
+              <strong>{{ iss.issue_id }}: {{ iss.title }}</strong>
+            </div>
+            <div class="field-row"><span class="field-label">What is wrong:</span> {{ iss.what_is_wrong }}</div>
+            <div class="field-row"><span class="field-label">Why it matters to a visitor:</span> {{ iss.why_it_matters }}</div>
+            <div class="where-box">
+              <div><span class="field-label">Where:</span> {{ iss.where_on_page }} • {{ iss.affected_pages | join(', ') }} • {{ (iss.affected_screen_labels or [iss.screen_size]) | join(', ') }}</div>
+            </div>
+            <div class="field-row">
+              <span class="field-label">How to check it yourself:</span>
+              <ol class="steps-list">
+                {% for step in iss.steps_to_check %}
+                <li>{{ step }}</li>
+                {% endfor %}
+              </ol>
+            </div>
+            <div class="field-row"><span class="field-label">What should happen:</span> {{ iss.what_should_happen }}</div>
+            <div class="field-row"><span class="field-label">What actually happens:</span> {{ iss.what_actually_happens }}</div>
+            <div class="field-row"><span class="field-label">How to fix it:</span> {{ iss.how_to_fix }}</div>
+            {% if iss.screenshot_path and embedded_images.get(iss.screenshot_path) %}
+            <div class="screenshot-box">
+              <img src="{{ embedded_images[iss.screenshot_path] }}" alt="Evidence for {{ iss.title }}">
+            </div>
+            {% endif %}
+            <details>
+              <summary>Technical details for developers</summary>
+              <div style="margin-top: 8px; font-size: 12.5px; color: var(--muted);">
+                <div><strong>Selector:</strong> <code>{{ iss.technical_details.selector or iss.selector or 'N/A' }}</code></div>
+                <div><strong>Observed value:</strong> {{ iss.technical_details.observed_value or iss.observed_value }}</div>
+                {% if iss.technical_details.console_error %}
+                <div><strong>Console error:</strong> <code>{{ iss.technical_details.console_error }}</code></div>
+                {% endif %}
+              </div>
+            </details>
+          </article>
+          {% endfor %}
+        </div>
+      </details>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Prioritized Recommendations</h2>
+      {% if recommendations %}
+      <ol style="margin: 0; padding-left: 20px;">
+        {% for rec in recommendations %}
+        <li style="margin-bottom: 8px;">{{ rec }}</li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p>All deterministic checks passed with no remediation required.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Pages Tested ({{ report.pages | length }})</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>URL</th>
+            <th>HTTP</th>
+            <th>Links / Buttons / Forms / Images</th>
+            <th>Console / Net Errors</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in report.pages %}
+          <tr>
+            <td><strong>{{ p.url }}</strong><br><span style="color: var(--muted);">{{ p.title or 'Untitled' }}</span></td>
+            <td>{{ p.status_code or 'Error' }}</td>
+            <td>{{ p.links | length }} / {{ p.buttons | length }} / {{ p.forms | length }} / {{ p.images | length }}</td>
+            <td>{{ p.console_errors | length }} / {{ p.network_errors | length }}</td>
+          </tr>
+          {% if p.screenshots %}
+          <tr>
+            <td colspan="4">
+              <div class="vp-thumbs">
+                {% for vp, spath in p.screenshots.items() %}
+                  {% if embedded_images.get(spath) %}
+                  <div>
+                    <div style="font-size: 11px; color: var(--muted); margin-bottom: 3px;">{{ vp }}</div>
+                    <img src="{{ embedded_images[spath] }}" alt="{{ p.url }} at {{ vp }}">
+                  </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Method &amp; Limitations</h2>
+      <ul style="margin: 0; padding-left: 20px;">
+        {% for item in report.method_and_limitations %}
+        <li style="margin-bottom: 6px;">{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

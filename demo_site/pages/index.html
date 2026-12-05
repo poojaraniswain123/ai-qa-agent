@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vanguard Digital — Product &amp; Brand Engineering Agency</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">V</span>
+        <span>Vanguard Digital</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a class="active" href="/">Home</a>
+        <a href="/services">Services</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Digital Product Studio</span>
+          <h1>We design and engineer resilient web platforms for ambitious teams.</h1>
+          <p class="lead">
+            From design systems to production AI workflows, Vanguard Digital partners with scaling SaaS and fintech brands.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="/contact">Start a Project</a>
+            <button id="btn-download-deck" type="button" class="btn btn-secondary">Download Agency Deck</button>
+          </div>
+          <div class="promo-ribbon">
+            Q4 Availability: Booking 2 product engineering retainers for January launch cycles.
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <!-- Intentional bug: missing alt attribute -->
+          <img src="/static/img/studio-showcase.svg">
+          <div class="floating-stat-badge">
+            99.94% avg. client uptime across 42 launched web platforms
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>Featured Client Work</h2>
+        <p class="muted">Selected product engineering engagements from the past twelve months.</p>
+        <div class="card-grid">
+          <article class="card">
+            <!-- Intentional bug: missing image (404 / naturalWidth 0) -->
+            <img src="/static/img/missing-case-study.png" alt="FinPulse Analytics enterprise treasury dashboard">
+            <h3>FinPulse Analytics</h3>
+            <p class="muted">Real-time multi-currency treasury dashboard serving 18,000 finance teams.</p>
+          </article>
+          <article class="card">
+            <img src="/static/img/case-cloud.svg" alt="CloudScale Infrastructure monitoring console illustration">
+            <h3>CloudScale Telemetry</h3>
+            <p class="muted">Unified observability workspace reducing incident triage time by 41%.</p>
+          </article>
+          <article class="card">
+            <img src="/static/img/team-collab.svg" alt="Northwind Workspace team collaboration diagram">
+            <h3>Northwind Workspace</h3>
+            <p class="muted">Collaborative design review portal built with accessible component primitives.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Vanguard Digital Studio.</span>
+      <a href="/about">Learn about our engineering standards</a>
+    </div>
+  </footer>
+
+  <!-- Intentional bug: console error & uncaught TypeError on page load -->
+  <script>
+    console.error("Vanguard Analytics Error: missing telemetry key in runtime configuration.");
+    window.__analyticsConfig.trackInit();
+  </script>
+</body>
+</html>

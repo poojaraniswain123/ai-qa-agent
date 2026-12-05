@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiteSentinel QA — AI-Powered Visual Website Testing Agent</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">S</span>
+        <div>
+          <div class="brand-title">SiteSentinel QA</div>
+          <div class="brand-sub">Automated Browser &amp; Visual QA Agent</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="gemini-status-pill" class="status-pill">Checking AI config...</span>
+        <button id="theme-toggle" type="button" class="btn btn-ghost" aria-label="Toggle light and dark theme">
+          Dark Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <!-- Start / Launch Panel -->
+    <section class="panel" aria-labelledby="launch-heading">
+      <div class="panel-head">
+        <div>
+          <h1 id="launch-heading">Run Automated Website QA</h1>
+          <p class="muted">Inspect structure, verify links/forms/buttons, detect layout defects across viewports, and triage with Gemini.</p>
+        </div>
+        <button id="demo-btn" type="button" class="btn btn-secondary">Test demo site</button>
+      </div>
+
+      <form id="run-form" class="launch-form" novalidate>
+        <div class="url-row">
+          <div class="input-group">
+            <label for="target-url">Target Website URL</label>
+            <input id="target-url" name="url" type="url" required placeholder="https://example.com or http://127.0.0.1:8001" autocomplete="url">
+          </div>
+          <button id="run-btn" type="submit" class="btn btn-primary btn-lg">Run QA Audit</button>
+        </div>
+
+        <div class="options-grid">
+          <div class="opt-field">
+            <label for="max-pages">Max Pages</label>
+            <input id="max-pages" type="number" min="1" max="25" value="8">
+          </div>
+          <div class="opt-field">
+            <label for="form-submit-mode">Form Submission</label>
+            <select id="form-submit-mode">
+              <option value="auto" selected>Auto (localhost only)</option>
+              <option value="true">Allowed (dummy data)</option>
+              <option value="false">Disabled (read-only)</option>
+            </select>
+          </div>
+          <label class="toggle-opt" for="ai-enabled">
+            <input id="ai-enabled" type="checkbox" checked>
+            <span>Enable AI Triage &amp; Visual Review</span>
+          </label>
+          <label class="toggle-opt" for="slow-motion">
+            <input id="slow-motion" type="checkbox">
+            <span>Show Browser in Slow Motion</span>
+          </label>
+        </div>
+      </form>
+
+      <div id="form-error" class="banner banner-error" hidden role="alert"></div>
+    </section>
+
+    <!-- Live Progress Section -->
+    <section id="progress-panel" class="panel" hidden aria-live="polite">
+      <div class="progress-grid">
+        <div>
+          <div class="eyebrow-badge" id="prog-stage">Initializing</div>
+          <h2 id="prog-message">Preparing Playwright Chromium session...</h2>
+          <p class="muted" id="prog-page">Current page: —</p>
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <span class="mini-label">Pages Crawled</span>
+              <strong id="prog-pages">0</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">Checks Recorded</span>
+              <strong id="prog-checks">0</strong>
+            </div>
+          </div>
+        </div>
+        <div class="live-preview-box">
+          <div class="preview-label">Latest Captured Screenshot</div>
+          <img id="prog-screenshot" alt="Latest crawl screenshot" hidden>
+          <div id="prog-screenshot-empty" class="empty-preview">Waiting for first viewport capture...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <section id="empty-state" class="panel empty-state">
+      <h2>Ready to Audit a Website</h2>
+      <p class="muted">Enter any HTTP/HTTPS URL above or click <strong>Test demo site</strong> to run a full multi-viewport inspection on the built-in agency website.</p>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section" hidden>
+      <div id="ai-notice-banner" class="banner banner-warn" hidden role="status"></div>
+      <div id="run-error-banner" class="banner banner-error" hidden role="alert"></div>
+
+      <!-- Summary Header & Downloads -->
+      <div class="panel summary-bar">
+        <div>
+          <div class="muted small">Completed QA Audit</div>
+          <h2 id="res-target-url" style="margin: 2px 0 4px;">—</h2>
+          <div class="muted small" id="res-meta">—</div>
+        </div>
+        <div class="download-row">
+          <a id="dl-html" class="btn btn-secondary" href="#" download>Download HTML</a>
+          <a id="dl-pdf" class="btn btn-secondary" href="#" download>Download PDF</a>
+          <a id="dl-json" class="btn btn-secondary" href="#" download>Download JSON</a>
+          <a id="jump-recent-runs" class="btn btn-ghost" href="#recent-runs-panel">Recent Runs ↓</a>
+        </div>
+      </div>
+
+      <!-- Score + Check Totals + Severity Chart -->
+      <div class="kpi-layout">
+        <div class="panel score-card">
+          <div class="score-ring">
+            <div class="score-num" id="res-score">—</div>
+            <div class="score-grade" id="res-grade">Grade —</div>
+          </div>
+          <div class="score-info">
+            <h3>Health Score</h3>
+            <p class="muted small" id="res-formula">—</p>
+            <p class="muted small" id="res-verify-note" style="margin-top: 6px;"></p>
+          </div>
+        </div>
+
+        <div class="panel totals-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">Total Checks</span>
+            <strong class="kpi-val" id="tot-total">0</strong>
+          </div>
+          <div class="kpi-box kpi-pass">
+            <span class="kpi-label">Passed</span>
+            <strong class="kpi-val" id="tot-passed">0</strong>
+          </div>
+          <div class="kpi-box kpi-fail">
+            <span class="kpi-label">Failed</span>
+            <strong class="kpi-val" id="tot-failed">0</strong>
+          </div>
+          <div class="kpi-box kpi-skip">
+            <span class="kpi-label">Skipped</span>
+            <strong class="kpi-val" id="tot-skipped">0</strong>
+          </div>
+        </div>
+
+        <div class="panel chart-card">
+          <h3>Issues by Severity</h3>
+          <div id="severity-chart" class="sev-chart"></div>
+        </div>
+      </div>
+
+      <!-- Filterable Issues -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Detected Issues (<span id="issues-count">0</span>)</h2>
+          <div class="filters-row">
+            <select id="filter-severity" aria-label="Filter by severity">
+              <option value="ALL">All Severities</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="filter-category" aria-label="Filter by category">
+              <option value="ALL">All Categories</option>
+              <option value="Functional">Functional</option>
+              <option value="Visual">Visual</option>
+              <option value="Responsive">Responsive</option>
+              <option value="Accessibility">Accessibility</option>
+              <option value="Content">Content</option>
+            </select>
+            <input id="filter-search" type="search" placeholder="Search issues, URL, selector...">
+          </div>
+        </div>
+        <div id="issues-list" class="issues-list"></div>
+        <details id="minor-section" class="minor-details" hidden>
+          <summary>Minor observations (<span id="minor-count">0</span>) — accessibility &amp; technical notes</summary>
+          <div id="minor-list" class="issues-list" style="margin-top: 14px;"></div>
+        </details>
+      </section>
+
+      <!-- Side-by-Side Screen Size Comparison -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Screen Size Comparison</h2>
+          <select id="compare-page-select" aria-label="Select page for viewport comparison"></select>
+        </div>
+        <div id="viewport-compare" class="compare-grid"></div>
+      </section>
+
+      <!-- Pages Tested -->
+      <section class="panel">
+        <h2>Pages Tested</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Page URL</th>
+                <th>Status</th>
+                <th>Links</th>
+                <th>Buttons</th>
+                <th>Forms</th>
+                <th>Images</th>
+                <th>Console / Net Errors</th>
+              </tr>
+            </thead>
+            <tbody id="pages-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- Recent Runs -->
+    <section id="recent-runs-panel" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Recent QA Runs</h2>
+          <p class="muted small">Click <strong>View Report</strong> to open any past audit at the top of the page.</p>
+        </div>
+        <div class="recent-runs-actions">
+          <span id="recent-runs-status" class="muted small" aria-live="polite"></span>
+          <button id="refresh-runs-btn" type="button" class="btn btn-ghost">Refresh</button>
+        </div>
+      </div>
+      <div id="recent-runs" class="recent-runs-list">
+        <p class="muted">No previous runs saved yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Zoomable Screenshot Modal -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot Evidence Preview">
+    <div class="lightbox-card">
+      <div class="lightbox-head">
+        <strong id="lightbox-title">Evidence Screenshot</strong>
+        <div class="lightbox-actions">
+          <button id="zoom-toggle" type="button" class="btn btn-secondary">Toggle Zoom (100%)</button>
+          <button id="lightbox-close" type="button" class="btn btn-primary">Close</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" alt="Zoomable evidence screenshot">
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner" hidden role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button id="toast-action" type="button" class="btn btn-ghost toast-btn" hidden>Jump to Report ↑</button>
+  </div>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>
